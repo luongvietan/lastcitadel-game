@@ -69,6 +69,14 @@ dialog{background:var(--panel);box-shadow:0 14px 60px #0009;border:1px solid var
 #reportActions{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:12px}#metrics{max-height:180px;overflow:auto;margin:8px 0;font-size:12px;text-align:left}
 @media(max-width:630px){#combatTools{top:143px;right:10px;width:min(227px,95vw);padding:5px}#combatTools p{font-size:11px}}
 @media(max-width:380px){.launchGrid{grid-template-columns:1fr}#launch{padding:15px}}
+#junction{margin:8px 0 0;padding:7px 9px;border-left:2px solid #ddcaa2;background:#17292e}
+#junction small{display:block;font:600 10px/1.35 'Segoe UI',sans-serif;letter-spacing:.07em;color:#e7d6b6}
+#junction strong{display:block;font:600 15px/1.35 var(--title);color:#fff3d8}
+#junction span,#sightReadout small{display:block;font:12px/1.35 'Segoe UI',sans-serif;color:#d7dbd3}
+#forecast>div:first-child b{color:#ffcf79}#forecast>div:nth-child(2) b{color:#82dfef}
+#sightReadout{grid-column:1/-1;margin:0;padding:5px 7px;line-height:1.35;background:#14282b;border-left:2px solid #92dad2}
+#sightReadout small{text-transform:none;letter-spacing:normal}
+#sightReadout b{display:block;color:#bcefe7;font-weight:600}
 </style></head><body>
 <div id="wait">Đang dựng Đồn Hạ Lưu…</div>
 <canvas id="effects" aria-hidden="true"></canvas>
@@ -87,6 +95,9 @@ dialog{background:var(--panel);box-shadow:0 14px 60px #0009;border:1px solid var
  <button id="planToggle" aria-expanded="true" aria-controls="planContent"><span>Phòng tuyến</span><b id="goldCount"></b></button>
  <div id="planContent">
  <div class="gates" aria-label="Chọn tuyến thử"><button id="gateA" aria-pressed="true">A · Bắc</button><button id="gateB" aria-pressed="false">B · Nam</button></div>
+ <div id="junction" role="status" aria-atomic="true" hidden>
+  <small>◆ ĐIỂM HỢP TUYẾN</small><strong id="junctionLead"></strong><span id="junctionBase" hidden></span>
+ </div>
  <div id="forecast"></div>
  <p id="waveTiming"></p>
  <details id="spawnSchedule" hidden><summary>Giờ từng quân xuất phát</summary><ol id="spawnList"></ol></details>
@@ -97,6 +108,7 @@ dialog{background:var(--panel);box-shadow:0 14px 60px #0009;border:1px solid var
  <button id="workshop" class="lineButton">Xưởng · 4 vàng · +2 mỗi sáng</button>
  <div id="campaignBuild" hidden>
   <select id="towerChoice" aria-label="Loại tháp"></select>
+  <p id="sightReadout" aria-live="polite" aria-atomic="true"></p>
   <button id="buildTower">Dựng tháp</button><button id="sellTower">Tháo tháp</button>
   <select id="structureChoice" aria-label="Loại công trình"></select>
   <button id="buildStructure">Dựng công trình</button><button id="sellStructure">Tháo công trình</button>

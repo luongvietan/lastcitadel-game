@@ -161,13 +161,16 @@ function fortressBattle(meta, map = typeof lowerFord === 'undefined' ? require('
       return t>0&&t<1&&Math.hypot(wall.x-from.x-t*dx,wall.z-from.z-t*dz)<.75
     })
   }
+  // Read-only sightlines for a prospective or existing tower, in board cells.
+  // Count each lane separately: both columns may include the same last stretch.
+  function towerSightlines(i,type,gate=game.previewGate,works=game.draftWorks){
+    if(!map.pads[i]||!Object.hasOwn(towers,type))return [[],[]]
+    const elevated=isElevated(i,works), stats=towerStats(type,i,works)
+    const pos=map.pads[i], walls=[...blocked(works),...map.cover]
+    return paths(gate,works).map(path=>(path??[]).filter(p=>canFire(pos,p,stats,elevated,walls)))
+  }
   function coverage(){
-    function count(i,type,gate,works){
-      if(!type)return [0,0]
-      const elevated=isElevated(i,works), stats=towerStats(type,i,works)
-      const pos=map.pads[i], walls=[...blocked(works),...map.cover]
-      return paths(gate,works).map(path=>path?.filter(p=>canFire(pos,p,stats,elevated,walls)).length??0)
-    }
+    const count=(i,type,gate,works)=>towerSightlines(i,type,gate,works).map(lane=>lane.length)
     return game.builds.map((tower,i)=>{
       const draft=game.draftWorks[i-map.staticPads]
       const before=tower?.type, after=i<map.staticPads?before:draft==='perch'?'bolt':draft==='oil'?'oil':null
@@ -298,9 +301,9 @@ function fortressBattle(meta, map = typeof lowerFord === 'undefined' ? require('
     record('remove',{pad,id})
     return true
   }
-  function forecast(gate=game.previewGate){
+  function forecast(gate=game.previewGate,works=game.draftWorks){
     return [0,1].map(lane=>{
-      const path=paths(gate,game.draftWorks)[lane],list=schedule[game.wave-1].filter(e=>e[1]===lane)
+      const path=paths(gate,works)[lane],list=schedule[game.wave-1].filter(e=>e[1]===lane)
       const shared=path?Math.max(0,path.indexOf(map.merge))*map.step:Infinity
       const arrival=Math.min(...list.map(([t,,role])=>t+shared/stats[role][3]))
       return {path,steps:path?path.length-1:null,count:list.length,first:list[0]?.[0],arrival,
@@ -828,6 +831,6 @@ function fortressBattle(meta, map = typeof lowerFord === 'undefined' ? require('
   }
   reset()
   return Object.assign(game,{map,tick,begin,order,ability,frame,reset,duration,impact,choice,applyGate,build,forecast,
-    claimReward,towerStats,abilityCooldown,recruit,draftWall,draftWork,workCost,removeBuild,paths,record,intents,targetName,push,pushPreview,flood,coverage,exposedApproach})
+    claimReward,towerStats,abilityCooldown,recruit,draftWall,draftWork,workCost,removeBuild,paths,record,intents,targetName,push,pushPreview,flood,coverage,towerSightlines,exposedApproach})
 }
 if(typeof module!=='undefined')module.exports=fortressBattle

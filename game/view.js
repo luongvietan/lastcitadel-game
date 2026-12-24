@@ -14,7 +14,7 @@ function mountSiege(images,meta){
  const started=performance.now()
  let pauseMs=0,previousFrame=started,dispatchTarget=null,lastIntent='',lastPush=''
  let dispatchCache=null
- let exposedTiles=[],breachReplay=null
+ let exposedTiles=[],breachReplay=null,sightTiles=[],sightRange=0
  function dispatchPreview(){
    if(!freeze||!dispatchTarget)return null
    if(!dispatchCache||dispatchCache.enemy!==dispatchTarget||dispatchCache.time!==game.time||dispatchCache.orders!==game.orders){
@@ -168,6 +168,15 @@ function mountSiege(images,meta){
      }
      if(change)game.paths(game.gate,game.works).forEach((path,lane)=>drawLine(path,lane,true))
      game.paths(game.previewGate,game.draftWorks).forEach((path,lane)=>drawLine(path,lane,false))
+     if(campaign&&panelOpen){
+       // Small pips sit beside the route: keep arrows and uncovered × marks visible.
+       ctx.save();ctx.strokeStyle='#162b2a';ctx.fillStyle='#a9ede1';ctx.lineWidth=1
+       for(const tile of sightTiles){
+         const [x,y]=project(tile.x,tile.z,.08)
+         ctx.beginPath();ctx.arc(x,y+5,2.25,0,TAU);ctx.fill();ctx.stroke()
+       }
+       ctx.restore()
+     }
      for(const tile of new Set(exposedTiles.flat())){
        const [x,y]=project(tile.x,tile.z,.08)
        ctx.strokeStyle='#f58c74';ctx.lineWidth=1.8
@@ -189,6 +198,10 @@ function mountSiege(images,meta){
        if(game.draftWorks[i])label(x,y,code[game.draftWorks[i]]+' '+(i+1),'#ffce86',12)
        else label(x,y,'◇ '+(i+1),'#e7d4b0',11)
      })
+     if(campaign){
+       const [x,y]=project(map.merge.x,map.merge.z,.60)
+       label(x,y,'◆','#ffe6b3',14)
+     }
      map.entries.forEach((p,i)=>{
        const [x,y]=project(p.x,p.z,.92)
        label(x,y,'Cửa '+(i===0?'Bắc':'Nam'),laneColors[i],12)
@@ -203,7 +216,7 @@ function mountSiege(images,meta){
        if(i===pad)ring(p.x,p.z,.7,'#ffda82',2.1)
      })
      const build=game.builds[pad]
-     const range=game.towerStats(towerHint||build?.type,pad)?.range
+     const range=campaign?sightRange:game.towerStats(towerHint||build?.type,pad)?.range
      if(range&&panelOpen)ring(map.pads[pad].x,map.pads[pad].z,range,'#8ed9e9a9',1.7)
      const [x,y]=project(map.workshop.x,map.workshop.z,game.workshop.built?1.6:.35)
      label(x,y,game.workshop.built?'Xưởng':'Đất xưởng','#ecd097',12)
@@ -368,6 +381,35 @@ function mountSiege(images,meta){
    cell(c,i,1,'idle',0,-19,-15,86)
    b.onclick=()=>choose(i);$('heroes').appendChild(b);return b
  })
+ // Compare first arrivals, not entire waves. Times ignore combat, tide and slows.
+ const tenths=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',')
+ function leadNote(rows){
+   if(rows.some(f=>!Number.isFinite(f.arrival)))return 'Chưa có hai tuyến thông'
+   const delta=rows[0].arrival-rows[1].arrival
+   if(Math.round(Math.abs(delta)*10)===0)return 'Hai tốp đầu đến cùng lúc'
+   return (delta<0?'Bắc':'Nam')+' đến trước '+tenths(Math.abs(delta))+' giây'
+ }
+ function updateJunction(rows,changed){
+   $('junction').hidden=!campaign
+   if(!campaign)return
+   $('junctionLead').textContent=leadNote(rows)
+   $('junctionBase').hidden=false
+   $('junctionBase').textContent=changed?'Bản đã chốt ('+game.gate+'): '+leadNote(game.forecast(game.gate,game.works)):
+     'Ước tính khi không bị làm chậm hay giao chiến.'
+   $('junction').title='So thời điểm quân đầu tiên của mỗi hướng tới ô ◆ trước lõi, chưa tính giao chiến hay hiệu ứng làm chậm.'
+ }
+ function updateSight(){
+   if(!campaign||!prep())return
+   const built=game.builds[pad]?.type, type=built??$('towerChoice').value
+   const lanes=game.towerSightlines(pad,type)
+   sightTiles=[...new Set(lanes.flat())]
+   sightRange=game.towerStats(type,pad,game.draftWorks)?.range??0
+   const title=document.createElement('b'), note=document.createElement('small')
+   title.textContent=(built?'Đã dựng: ':'Xem thử: ')+game.towers[type].name+' · Bệ '+(pad+1)
+   note.textContent='● Ô bắn được: Bắc '+lanes[0].length+' · Nam '+lanes[1].length
+   $('sightReadout').replaceChildren(title,note)
+   $('sightReadout').title='Mỗi hướng đếm riêng các ô đường trong tầm và góc bắn; không phải số địch sẽ trúng.'
+ }
  function hud(){
    const siege=game.phase==='siege',a=game.heroes[selected],alive=game.mobs.filter(m=>!m.dead).length
    const remain=game.waves[game.wave-1]-game.spawned+alive
@@ -388,7 +430,9 @@ function mountSiege(images,meta){
      const changed=game.gate!==game.previewGate||planned()
      $('gateApply').disabled=!changed||game.gold<game.workCost()
      $('gateApply').textContent=changed?'Chốt mở '+game.previewGate+(planned()?' và công sự':''):'Đang mở cổng '+game.gate
-     $('forecast').replaceChildren(...game.forecast().map((f,i)=>{
+     const rows=game.forecast()
+     updateJunction(rows,changed)
+     $('forecast').replaceChildren(...rows.map((f,i)=>{
        const row=document.createElement('div')
        const hint=f.roles.map(id=>heroes[id]).join(', ')
        row.innerHTML='<b>'+(i===0?'Bắc':'Nam')+'</b> · '+f.count+' quân · '+(f.steps==null?'Bị chặn':f.steps+' bước · tới '+f.arrival.toFixed(1)+'s')+'<span>'+hint+'</span>'
@@ -430,7 +474,7 @@ function mountSiege(images,meta){
           b.hidden=!game.heroes[i].inactive
           b.disabled=game.gold<6||game.heroes.filter(h=>!h.inactive).length>=2
        })
-       syncOfferButtons()
+       syncOfferButtons();updateSight()
      }
    }
    $('wave').textContent=(siege?'ĐÊM ':'NGÀY ')+game.wave+'　/　'+games
@@ -534,7 +578,7 @@ function mountSiege(images,meta){
    $('sellStructure').disabled=!game.structuresOnPad[pad]
    $('buildStructure').title=game.structures[id].note
  }
- $('towerChoice').onchange=()=>{towerHint=$('towerChoice').value;syncOfferButtons()}
+ $('towerChoice').onchange=()=>{towerHint=$('towerChoice').value;syncOfferButtons();updateSight()}
  $('towerChoice').onfocus=()=>towerHint=$('towerChoice').value
  $('towerChoice').onblur=()=>towerHint=null
  $('structureChoice').onchange=syncOfferButtons
@@ -725,6 +769,10 @@ function mountSiege(images,meta){
      return
    }
    if(document.querySelector('dialog[open]'))return
+   // Native keyboard activation must win: Space on a gate or <summary> is
+   // not permission to start the night. Preserve text/select type-ahead too.
+   if(e.defaultPrevented||e.target.closest?.('input,select,textarea,[contenteditable=true]')||
+      k===' '&&e.target.closest?.('button,summary,a[href]'))return
    const fn={' ':act,q:()=>rotate(-1),e:()=>rotate(1),m:$('inspect').onclick,p:togglePause,
      r:()=>{angle=7;mag=1;view()},'?':$('guide').onclick,'1':()=>choose(0),'2':()=>choose(1),'3':()=>choose(2),'4':()=>choose(3)}[k]
    if(fn){e.preventDefault();fn()}
