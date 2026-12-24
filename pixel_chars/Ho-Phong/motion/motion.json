@@ -1,0 +1,163 @@
+{
+  "cell": 96,
+  "pivot": [
+    48,
+    76
+  ],
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "actors": [
+    "ho-ve",
+    "cong-binh",
+    "xa-thu",
+    "phap-su",
+    "raider",
+    "runner",
+    "arbalist",
+    "breaker",
+    "ram",
+    "bombard-barge",
+    "ridge-launcher"
+  ],
+  "clips": {
+    "idle": {
+      "row": 0,
+      "ms": [
+        175,
+        140,
+        140,
+        180,
+        180,
+        145,
+        145,
+        175
+      ],
+      "loop": true,
+      "contact": null
+    },
+    "walk": {
+      "row": 8,
+      "ms": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+      ],
+      "loop": true,
+      "contact": null
+    },
+    "run": {
+      "row": 16,
+      "ms": [
+        61,
+        61,
+        61,
+        61,
+        61,
+        61,
+        61,
+        61
+      ],
+      "loop": true,
+      "contact": null
+    },
+    "attack": {
+      "row": 24,
+      "ms": [
+        95,
+        83,
+        76,
+        52,
+        68,
+        94,
+        110,
+        112
+      ],
+      "loop": false,
+      "contact": 4
+    },
+    "skill": {
+      "row": 32,
+      "ms": [
+        110,
+        110,
+        95,
+        100,
+        83,
+        125,
+        130,
+        140
+      ],
+      "loop": false,
+      "contact": 4
+    },
+    "hit": {
+      "row": 40,
+      "ms": [
+        48,
+        57,
+        64,
+        81
+      ],
+      "loop": false,
+      "contact": null
+    },
+    "down": {
+      "row": 48,
+      "ms": [
+        80,
+        82,
+        86,
+        95,
+        96,
+        105,
+        110,
+        150
+      ],
+      "loop": false,
+      "contact": null
+    },
+    "rise": {
+      "row": 56,
+      "ms": [
+        100,
+        94,
+        90,
+        82,
+        90,
+        105
+      ],
+      "loop": false,
+      "contact": null
+    },
+    "victory": {
+      "row": 64,
+      "ms": [
+        112,
+        98,
+        90,
+        160,
+        180,
+        145,
+        122,
+        117
+      ],
+      "loop": false,
+      "contact": null
+    }
+  },
+  "columns": 16,
+  "rows": 36
+}

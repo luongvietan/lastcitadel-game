@@ -1,0 +1,22 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# Build outputs: published as GitHub Release assets, not tracked in git.
+/Last-Citadel.html
+/Last-Citadel-*.zip
+/Last-Citadel-*.zip.sha256
+
+# Reference studies and capture materials (kept locally, not part of the game repo).
+/*-study/
+/Ho-Phong-HD2D.html
+/Ho-Phong-Labs.html
+/Last-Citadel-Visual-Reference.html
+/Last-Citadel-Living-Fortress.html
+/Last-Citadel-Living-Fortress.md
+/Last-Citadel-Combat-Reference.html
+/Last-Citadel-Emberward-Reference-*.zip
+/Last-Citadel-F1-F1b.csv
+/*.mp4
+
+# Generated verification screenshots.
+/game/checks/
